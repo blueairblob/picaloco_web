@@ -4,11 +4,18 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { AdminSteps } from '@/components/admin/AdminSteps'
 import { INPUT_CLASS } from '@/components/search/filterFields'
 import { installOptions, labelError, MIGRATION_APP } from '@/lib/migrationApp'
+import { mapReviewError } from '@/services/dataFixService'
 import { issueKey, listKeys, revokeKey } from '@/services/agentKeyService'
 
 const box = 'rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6'
 const btn =
   'rounded-lg border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--foreground)] hover:border-[var(--accent)] disabled:opacity-50'
+
+const SIGN_IN_AGAIN = "You're signed out or no longer an admin. Sign in again."
+function failMessage(e: unknown): string {
+  const r = mapReviewError((e ?? {}) as { code?: string; message?: string; status?: number })
+  return r === 'forbidden' || r === 'signed-out' ? SIGN_IN_AGAIN : 'Something went wrong. Try again.'
+}
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : '—')
 
@@ -19,7 +26,8 @@ export function MigrationAppPage() {
   const [label, setLabel] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [labelMsg, setLabelMsg] = useState<string | null>(null)
+  const [touched, setTouched] = useState(false)
+  const labelMsg = labelError(label)
   // The key lives only in this component's state: leaving the page discards it.
   const [shown, setShown] = useState<{ label: string; key: string } | null>(null)
   const [copied, setCopied] = useState(false)
@@ -27,9 +35,8 @@ export function MigrationAppPage() {
 
   async function onIssue(e: FormEvent) {
     e.preventDefault()
-    const msg = labelError(label)
-    setLabelMsg(msg)
-    if (msg) return
+    setTouched(true)
+    if (labelMsg) return
     setShown(null)
     setBusy(true)
     try {
@@ -39,9 +46,10 @@ export function MigrationAppPage() {
       setCopyFailed(false)
       setError(null)
       setLabel('')
+      setTouched(false)
       await qc.invalidateQueries({ queryKey: ['agent-keys'] })
-    } catch {
-      setError('Something went wrong. Try again.')
+    } catch (e) {
+      setError(failMessage(e))
     }
     setBusy(false)
   }
@@ -58,8 +66,8 @@ export function MigrationAppPage() {
       await revokeKey(id)
       setError(null)
       await qc.invalidateQueries({ queryKey: ['agent-keys'] })
-    } catch {
-      setError('Something went wrong. Try again.')
+    } catch (e) {
+      setError(failMessage(e))
     }
     setBusy(false)
   }
@@ -92,12 +100,12 @@ export function MigrationAppPage() {
         <h2 className="text-lg font-medium text-[var(--foreground)]">1. Install</h2>
         <div className="flex flex-wrap gap-3">
           {opts.store && (
-            <a href={MIGRATION_APP.storeUrl!} target="_blank" rel="noreferrer" className={btn}>
+            <a href={MIGRATION_APP.storeUrl!} target="_blank" rel="noopener noreferrer" className={btn}>
               Install from Microsoft Store
             </a>
           )}
           {opts.download && (
-            <a href={MIGRATION_APP.downloadUrl!} target="_blank" rel="noreferrer" className={btn}>
+            <a href={MIGRATION_APP.downloadUrl!} target="_blank" rel="noopener noreferrer" className={btn}>
               Download for Windows (.exe)
             </a>
           )}
@@ -121,16 +129,19 @@ export function MigrationAppPage() {
             <input
               type="text"
               value={label}
-              onChange={(e) => setLabel(e.target.value)}
+              onChange={(e) => {
+                setLabel(e.target.value)
+                setTouched(true)
+              }}
               className={INPUT_CLASS}
-              aria-invalid={labelMsg ? true : undefined}
+              aria-invalid={touched && labelMsg ? true : undefined}
             />
           </label>
-          <button type="submit" disabled={busy} className={btn}>
+          <button type="submit" disabled={busy || labelMsg !== null} className={btn}>
             Issue key
           </button>
         </form>
-        {labelMsg && (
+        {touched && labelMsg && (
           <p role="alert" className="text-sm text-[var(--foreground)]">
             {labelMsg}
           </p>
