@@ -7,6 +7,7 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar'
 import { SearchPage } from '@/pages/SearchPage'
 import { PhotoDetailPage } from '@/pages/PhotoDetailPage'
 import { AdminPage } from '@/pages/AdminPage'
+import { MigrationAppPage } from '@/pages/MigrationAppPage'
 import { DataFixesPage } from '@/pages/DataFixesPage'
 import { FixQueuePage } from '@/pages/FixQueuePage'
 import { ModelCheckPage } from '@/pages/ModelCheckPage'
@@ -46,6 +47,7 @@ export function App() {
               <Route path="/" element={<SearchPage />} />
               <Route path="/photo/:imageNo" element={<PhotoDetailPage />} />
               <Route path="/admin" element={<AdminPage />} />
+              <Route path="/admin/migration-app" element={<RequireAdmin><MigrationAppPage /></RequireAdmin>} />
               <Route path="/admin/volunteers" element={<RequireAdmin><VolunteersPage /></RequireAdmin>} />
               <Route path="/admin/approvals" element={<RequireAdmin><ApprovalsPage /></RequireAdmin>} />
               <Route path="/admin/changes" element={<RequireAdmin><ChangesPage /></RequireAdmin>} />

@@ -492,10 +492,17 @@ a client) without needing new infrastructure.
    password**, not the `CHANGE_ME_BEFORE_RUNNING` placeholder `picaloco_agent/src/_secret.py` ships
    with on a fresh checkout (confirmed live: this is exactly the failure mode if you paste that
    placeholder in instead of the real `picaloco_agent` role password from `create_agent_role.sql`).
-4. Issue a key for an install: `INSERT INTO rat.agent_licenses (label) VALUES ('...')
-   RETURNING key;` — hand the returned UUID to whoever's running `picaloco_agent`.
-5. Revoke a key any time, no redeploy needed: `UPDATE rat.agent_licenses SET revoked =
-   true WHERE label = '...';`
+4. Issue a key for an install: an admin does it on the **Migration app** page (`/admin/migration-app`),
+   which calls `rat.issue_agent_key(label)` and shows the key once. New keys are stored **hashed**
+   (`key_hash`, sha256 of the trimmed, lower-cased key), so the key can't be read back later. Apply
+   `supabase/schema/add_agent_key_functions.sql` (in `filemaker_sync`) to `oci` **before** relying on the
+   page, and before deploying this web code (the key check reads `key_hash`). Old plain keys keep working.
+   **Emergency fallback** (raw SQL console, which has no `auth.uid()`, so `rat.issue_agent_key` refuses it):
+   `INSERT INTO rat.agent_licenses (key, label) VALUES (gen_random_uuid(), '...') RETURNING key;`
+   This stores a plain (unhashed) key like the old ones, which the key check still accepts. The `key`
+   column no longer has a default, so omitting `key` gives an unusable NULL row.
+5. Revoke a key any time, no redeploy needed: the page's Revoke button, or
+   `UPDATE rat.agent_licenses SET revoked = true, revoked_at = now() WHERE id = '...';`
 
 **Done and confirmed live end-to-end (2026-09-11/12)**: `picaloco_agent`'s own side (a "Registration
 Key" field under Help → Registration..., `target_config.py` calling this endpoint instead of reading

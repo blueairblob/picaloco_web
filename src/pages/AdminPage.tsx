@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+import { useAdminSession } from '@/hooks/useAdminSession'
 import { AdminSteps } from '@/components/admin/AdminSteps'
 import { useSyncStatus } from '@/hooks/useSyncStatus'
 import { SyncStatusHeadline } from '@/components/admin/SyncStatusHeadline'
@@ -5,6 +7,7 @@ import { SyncStatusHistory } from '@/components/admin/SyncStatusHistory'
 
 export function AdminPage() {
   const { data, isLoading, isError } = useSyncStatus()
+  const { status } = useAdminSession()
   const rows = data ?? []
   const latestReal = rows.find((row) => !row.dry_run) ?? null
 
@@ -19,6 +22,15 @@ export function AdminPage() {
           Freshness of the FileMaker → Postgres sync that keeps this archive up to date.
         </p>
       </div>
+
+      {status === 'admin' && (
+        <Link
+          to="/admin/migration-app"
+          className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm font-medium text-[var(--accent)] hover:border-[var(--accent)]"
+        >
+          Get the migration app →
+        </Link>
+      )}
 
       {isError && (
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-10 text-center text-[var(--muted)]">

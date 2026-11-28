@@ -64,10 +64,17 @@ export function showAdminAnalysis(status: RoleStatus): boolean {
 
 const VOLUNTEER_PATHS = ['/admin/fixes', '/admin/model-check']
 
+// The workflow steps, with the admin-only Migration app page right after Migration status.
+function adminWorkflowItems(): MenuSection['items'] {
+  const items = ADMIN_STEPS.map(({ label, hint, path }) => ({ label, hint, path }))
+  items.splice(1, 0, { label: 'Migration app', hint: 'get the sync tool', path: '/admin/migration-app' })
+  return items
+}
+
 export function menuSections(status: RoleStatus, inTraining: boolean): MenuSection[] {
   if (status === 'admin') {
     return [
-      { title: 'Archive workflow', items: ADMIN_STEPS.map(({ label, hint, path }) => ({ label, hint, path })) },
+      { title: 'Archive workflow', items: adminWorkflowItems() },
       {
         title: 'People',
         items: [

@@ -74,7 +74,8 @@ describe('menuSections', () => {
   it('admin menu: workflow steps then People', () => {
     const s = menuSections('admin', false)
     expect(s.map((x) => x.title)).toEqual(['Archive workflow', 'People'])
-    expect(s[0].items.map((i) => i.path)).toEqual(['/admin', '/admin/fixes', '/admin/model-check'])
+    expect(s[0].items.map((i) => i.path)).toEqual(['/admin', '/admin/migration-app', '/admin/fixes', '/admin/model-check'])
+    expect(s[0].items[1].label).toBe('Migration app')
     expect(s[1].items.map((i) => i.path)).toEqual(['/admin/volunteers', '/admin/approvals', '/admin/changes'])
     expect(s[1].items.map((i) => i.label)).toEqual(['Volunteers', 'Approvals', 'Changes'])
   })
@@ -82,6 +83,7 @@ describe('menuSections', () => {
     const s = menuSections('volunteer', false)
     expect(s).toHaveLength(1)
     expect(s[0].items.map((i) => i.path)).toEqual(['/admin/fixes', '/admin/model-check'])
+    expect(s[0].items.map((i) => i.label)).not.toContain('Migration app')
     expect(s[0].note).toBeUndefined()
   })
   it('volunteer in training gets the training note', () => {
