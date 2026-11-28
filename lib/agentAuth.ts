@@ -29,7 +29,7 @@ export function hashAgentKey(key: string): string {
   return createHash('sha256').update(key.trim().toLowerCase()).digest('hex')
 }
 
-const UUID_SHAPE = /^[0-9a-f-]{36}$/i
+const UUID_SHAPE = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 /** True if `key` is a real, non-revoked row in rat.agent_licenses (new hashed key, or an old
  * plain uuid key). Best-effort bumps last_used_at on success. */
@@ -41,7 +41,10 @@ export async function isValidAgentKey(admin: AdminClient, key: string): Promise<
   const trimmed = key.trim()
   // `key` is a uuid column: querying it with a non-uuid makes Postgres error, so only try
   // the legacy plain-key lookup for uuid-shaped input.
-  if (!error && !data && UUID_SHAPE.test(trimmed)) {
+  // If the hash lookup itself errored (key_hash column or grant not there yet), still try the
+  // legacy lookup so existing keys keep working.
+  if (error) console.error('agent_licenses key_hash lookup failed:', error)
+  if ((error || !data) && UUID_SHAPE.test(trimmed)) {
     ;({ data, error } = await lookup('key', trimmed.toLowerCase()))
   }
 

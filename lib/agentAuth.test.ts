@@ -6,7 +6,7 @@ const UUID = '123e4567-e89b-12d3-a456-426614174000'
 
 type Row = { id: string; revoked: boolean } | null
 
-function fakeAdmin(opts: { byHash?: Row; byKey?: Row; error?: boolean }) {
+function fakeAdmin(opts: { byHash?: Row; byKey?: Row; error?: boolean; hashError?: boolean }) {
   const lookups: { column: string; value: string }[] = []
   const updates: string[] = []
   const admin = {
@@ -18,7 +18,7 @@ function fakeAdmin(opts: { byHash?: Row; byKey?: Row; error?: boolean }) {
               lookups.push({ column, value })
               return {
                 maybeSingle: async () => {
-                  if (opts.error) return { data: null, error: { message: 'boom' } }
+                  if (opts.error || (opts.hashError && column === 'key_hash')) return { data: null, error: { message: 'boom' } }
                   const data = column === 'key_hash' ? opts.byHash ?? null : opts.byKey ?? null
                   return { data, error: null }
                 },
@@ -86,5 +86,24 @@ describe('isValidAgentKey', () => {
     const f = fakeAdmin({ error: true })
     expect(await isValidAgentKey(f.admin, UUID)).toBe(false)
     expect(f.updates).toEqual([])
+  })
+
+  it('falls back to the plain lookup when the key_hash query errors', async () => {
+    const f = fakeAdmin({ hashError: true, byKey: { id: 'r5', revoked: false } })
+    expect(await isValidAgentKey(f.admin, UUID)).toBe(true)
+    expect(f.lookups.map((l) => l.column)).toEqual(['key_hash', 'key'])
+    expect(f.updates).toEqual(['r5'])
+  })
+
+  it('rejects a revoked plain key after a key_hash error', async () => {
+    const f = fakeAdmin({ hashError: true, byKey: { id: 'r6', revoked: true } })
+    expect(await isValidAgentKey(f.admin, UUID)).toBe(false)
+    expect(f.updates).toEqual([])
+  })
+
+  it('does not treat 36 dashes as a uuid', async () => {
+    const f = fakeAdmin({})
+    expect(await isValidAgentKey(f.admin, '-'.repeat(36))).toBe(false)
+    expect(f.lookups.map((l) => l.column)).toEqual(['key_hash'])
   })
 })
