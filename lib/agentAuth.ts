@@ -5,6 +5,7 @@
  * Lives outside api/ deliberately: Vercel treats every file directly under api/ as its own route,
  * so shared code has to live elsewhere or it'd register as a broken endpoint of its own.
  */
+import { createHash } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 // The schema-scoped client's generic params don't unify with the default (schema "public")
@@ -23,14 +24,26 @@ export function createAdminClient(): AdminClient {
   return createClient(url, serviceKey, { db: { schema: 'rat' }, auth: { persistSession: false } })
 }
 
-/** True if `key` is a real, non-revoked row in rat.agent_licenses. Best-effort bumps
- * last_used_at on success -- a failed timestamp update shouldn't block a valid key. */
+/** sha256 hex of the trimmed, lower-cased key -- matches rat.agent_licenses.key_hash in SQL. */
+export function hashAgentKey(key: string): string {
+  return createHash('sha256').update(key.trim().toLowerCase()).digest('hex')
+}
+
+const UUID_SHAPE = /^[0-9a-f-]{36}$/i
+
+/** True if `key` is a real, non-revoked row in rat.agent_licenses (new hashed key, or an old
+ * plain uuid key). Best-effort bumps last_used_at on success. */
 export async function isValidAgentKey(admin: AdminClient, key: string): Promise<boolean> {
-  const { data, error } = await admin
-    .from('agent_licenses')
-    .select('id, revoked')
-    .eq('key', key)
-    .maybeSingle()
+  const lookup = (column: string, value: string) =>
+    admin.from('agent_licenses').select('id, revoked').eq(column, value).maybeSingle()
+
+  let { data, error } = await lookup('key_hash', hashAgentKey(key))
+  const trimmed = key.trim()
+  // `key` is a uuid column: querying it with a non-uuid makes Postgres error, so only try
+  // the legacy plain-key lookup for uuid-shaped input.
+  if (!error && !data && UUID_SHAPE.test(trimmed)) {
+    ;({ data, error } = await lookup('key', trimmed.toLowerCase()))
+  }
 
   if (error) {
     // Same reasoning as api/agent-auth.ts: a genuine query error (bad schema/grant/connection) is
