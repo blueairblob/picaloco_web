@@ -41,6 +41,11 @@ function fakeAdmin(opts: { byHash?: Row; byKey?: Row; error?: boolean; hashError
 }
 
 describe('hashAgentKey', () => {
+  it('matches the shared vector (also asserted in filemaker_sync tests)', () => {
+    expect(hashAgentKey('  123E4567-E89B-12D3-A456-426614174000 ')).toBe(
+      '986c0dc956dc822b5d8f698661b9eb1ef880786ff9043c16744d2a420e99e9bb',
+    )
+  })
   it('normalises case and surrounding spaces', () => {
     const want = createHash('sha256').update('abc').digest('hex')
     expect(hashAgentKey('  ABC ')).toBe(want)

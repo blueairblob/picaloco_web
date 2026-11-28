@@ -76,6 +76,7 @@ describe('menuSections', () => {
     expect(s.map((x) => x.title)).toEqual(['Archive workflow', 'People'])
     expect(s[0].items.map((i) => i.path)).toEqual(['/admin', '/admin/migration-app', '/admin/fixes', '/admin/model-check'])
     expect(s[0].items[1].label).toBe('Migration app')
+    expect(s[0].items.map((i) => !!i.unnumbered)).toEqual([false, true, false, false])
     expect(s[1].items.map((i) => i.path)).toEqual(['/admin/volunteers', '/admin/approvals', '/admin/changes'])
     expect(s[1].items.map((i) => i.label)).toEqual(['Volunteers', 'Approvals', 'Changes'])
   })

@@ -43,8 +43,9 @@ export async function isValidAgentKey(admin: AdminClient, key: string): Promise<
   // the legacy plain-key lookup for uuid-shaped input.
   // If the hash lookup itself errored (key_hash column or grant not there yet), still try the
   // legacy lookup so existing keys keep working.
-  if (error) console.error('agent_licenses key_hash lookup failed:', error)
   if ((error || !data) && UUID_SHAPE.test(trimmed)) {
+    // Logged here only because the legacy lookup below replaces `error`; otherwise the final check logs it once.
+    if (error) console.error('agent_licenses key_hash lookup failed:', error)
     ;({ data, error } = await lookup('key', trimmed.toLowerCase()))
   }
 

@@ -104,7 +104,9 @@ export function AppSidebar() {
             <SidebarGroupLabel>{section.title}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {section.items.map((step, i) => {
+                {section.items.map((step, idx) => {
+                  // Numbers match the in-page AdminSteps strip: unnumbered items don't count.
+                  const n = step.unnumbered ? null : section.items.slice(0, idx).filter((s) => !s.unnumbered).length + 1
                   const held = step.path === '/admin/approvals' && status === 'admin' && heldTotal > 0
                   return (
                     <SidebarMenuItem key={step.path}>
@@ -116,7 +118,7 @@ export function AppSidebar() {
                         className={step.hint ? 'h-auto min-h-12' : undefined}
                       >
                         <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-xs text-sidebar-foreground/70">
-                          {i + 1}
+                          {n}
                         </span>
                         <span className="flex min-w-0 flex-col leading-tight">
                           <span className="truncate">{step.label}</span>

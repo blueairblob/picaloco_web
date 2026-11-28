@@ -22,8 +22,9 @@ CREATE TABLE IF NOT EXISTS rat.agent_licenses (
   last_used_at  timestamptz
 );
 
--- Issue a new key for a volunteer/admin's install:
---   INSERT INTO rat.agent_licenses (label) VALUES ('RAT desktop') RETURNING key;
+-- Issue a new key for a volunteer/admin's install on the Migration app page (/admin/migration-app).
+-- Emergency SQL (see DEVOPS.md section 11) inserts an explicit key, since the key column has no default:
+--   INSERT INTO rat.agent_licenses (key, label) VALUES (gen_random_uuid(), '...');
 --
 -- Revoke one instantly (no software release needed):
 --   UPDATE rat.agent_licenses SET revoked = true WHERE label = 'RAT desktop';

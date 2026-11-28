@@ -10,7 +10,7 @@ export type MyRole = {
 
 export type MenuSection = {
   title: string
-  items: { label: string; hint?: string; path: string }[]
+  items: { label: string; hint?: string; path: string; unnumbered?: boolean }[]
   // A plain line shown under the items (not a link).
   note?: string
 }
@@ -66,8 +66,8 @@ const VOLUNTEER_PATHS = ['/admin/fixes', '/admin/model-check']
 
 // The workflow steps, with the admin-only Migration app page right after Migration status.
 function adminWorkflowItems(): MenuSection['items'] {
-  const items = ADMIN_STEPS.map(({ label, hint, path }) => ({ label, hint, path }))
-  items.splice(1, 0, { label: 'Migration app', hint: 'get the sync tool', path: '/admin/migration-app' })
+  const items: MenuSection['items'] = ADMIN_STEPS.map(({ label, hint, path }) => ({ label, hint, path }))
+  items.splice(1, 0, { label: 'Migration app', hint: 'get the sync tool', path: '/admin/migration-app', unnumbered: true })
   return items
 }
 

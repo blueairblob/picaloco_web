@@ -128,6 +128,7 @@ export function MigrationAppPage() {
             Name of the PC
             <input
               type="text"
+              placeholder="e.g. RAT office PC"
               value={label}
               onChange={(e) => {
                 setLabel(e.target.value)
