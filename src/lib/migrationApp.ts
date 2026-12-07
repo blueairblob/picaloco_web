@@ -2,7 +2,7 @@
 // Store listing / GitHub release exists.
 export type MigrationApp = { version: string; storeUrl: string | null; downloadUrl: string | null }
 
-export const MIGRATION_APP: MigrationApp = { version: '0.2.0', storeUrl: null, downloadUrl: null }
+export const MIGRATION_APP: MigrationApp = { version: '0.2.0', storeUrl: null, downloadUrl: 'https://github.com/blueairblob/picaloco_agent/releases/download/v0.2.0/PicalocoAgent-Setup-0.2.0.exe' }
 
 export function installOptions(app: MigrationApp): { store: boolean; download: boolean; none: boolean } {
   const store = !!app.storeUrl

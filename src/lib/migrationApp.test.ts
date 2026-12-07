@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { installOptions, labelError, MIGRATION_APP } from './migrationApp'
 
 describe('MIGRATION_APP', () => {
-  it('starts unpublished', () => {
-    expect(MIGRATION_APP).toEqual({ version: '0.2.0', storeUrl: null, downloadUrl: null })
+  it('points at the v0.2.0 GitHub release', () => {
+    expect(MIGRATION_APP).toEqual({ version: '0.2.0', storeUrl: null, downloadUrl: 'https://github.com/blueairblob/picaloco_agent/releases/download/v0.2.0/PicalocoAgent-Setup-0.2.0.exe' })
   })
 })
 
