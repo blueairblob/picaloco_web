@@ -115,8 +115,9 @@ export function MigrationAppPage() {
         )}
         {opts.download && (
           <p className="text-sm text-[var(--muted)]">
-            Windows may say it protected your PC: choose More info → Run anyway. If Norton quarantines it, restore the
-            file and allow it.
+            If your browser says the file "isn't commonly downloaded", open its downloads list, choose … → Keep, then
+            Show more → Keep anyway. Windows may say it protected your PC: choose More info → Run anyway. If Norton
+            quarantines it, restore the file and allow it.
           </p>
         )}
       </section>
